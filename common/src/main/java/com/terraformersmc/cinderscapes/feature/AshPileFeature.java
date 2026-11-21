@@ -1,19 +1,28 @@
 package com.terraformersmc.cinderscapes.feature;
 
+import com.terraformersmc.cinderscapes.block.AshLayerBlock;
 import com.terraformersmc.cinderscapes.init.CinderscapesBlocks;
+import com.terraformersmc.terraform.shapes.api.Position;
+import com.terraformersmc.terraform.shapes.api.Shape;
+import com.terraformersmc.terraform.shapes.impl.Shapes;
+import com.terraformersmc.terraform.shapes.impl.layer.pathfinder.AddLayer;
+import com.terraformersmc.terraform.shapes.impl.layer.transform.TranslateLayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
-// TODO: Rewrite using the upcoming shapes library
-// TODO: Make a feature config allowing the material and size range to change
+import java.util.List;
+
 public class AshPileFeature extends Feature<NoneFeatureConfiguration> {
+    private static final BlockState MATERIAL = CinderscapesBlocks.ASH_BLOCK.defaultBlockState();
+    private static final List<BlockState> SUPPORTS = List.of(Blocks.NETHERRACK.defaultBlockState(), Blocks.SOUL_SOIL.defaultBlockState(), Blocks.SOUL_SAND.defaultBlockState(), Blocks.GRAVEL.defaultBlockState());
+    private static final List<BlockState> REPLACEABLE = List.of(CinderscapesBlocks.ASH.defaultBlockState().setValue(AshLayerBlock.LAYERS, 1));
+
     public AshPileFeature() {
         super(NoneFeatureConfiguration.CODEC);
     }
@@ -21,60 +30,59 @@ public class AshPileFeature extends Feature<NoneFeatureConfiguration> {
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         RandomSource random = context.random();
-        BlockPos pos = context.origin();
-        WorldGenLevel world = context.level();
-        int yradius = random.nextInt(5) + 7;
+        BlockPos origin = context.origin();
+        WorldGenLevel level = context.level();
+        int xRadius = random.nextInt(3) + 3;
+        int zRadius = random.nextInt(3) + 3;
+        int yRadius = random.nextInt(2) + 2;
+        BlockPos.MutableBlockPos pos = origin.mutable();
 
         while (true) {
-            search:
-            {
-                if (pos.getY() <= 3) {
-                    return false;
-                }
-
-                if (pos.getY() > (128 - 2 * yradius)) {
-                    break search;
-                }
-
-                if (world.isEmptyBlock(pos.below())) {
-                    break search;
-                }
-
-                for (int y = 1; y <= 4; y++) {
-                    Block block = world.getBlockState(pos.below(y)).getBlock();
-                    if (!(block == Blocks.NETHERRACK || block == Blocks.SOUL_SOIL || block == Blocks.GRAVEL)) {
-                        break search;
-                    }
-                }
-
-                for (int i = 0; i < 50; i++) {
-                    BlockPos setPos = pos.offset(random.nextInt(5) - random.nextInt(5), 0, random.nextInt(5) - random.nextInt(5));
-
-                    BlockState setState = world.getBlockState(setPos);
-
-                    while (world.isEmptyBlock(setPos.below()) || world.getBlockState(setPos.below()).is(CinderscapesBlocks.ASH)) {
-                        setPos = setPos.below();
-                    }
-
-                    while (setState.is(CinderscapesBlocks.ASH_BLOCK) && setPos.getY() < 256) {
-                        if (world.isEmptyBlock(setPos.above()) || world.getBlockState(setPos.above()).is(CinderscapesBlocks.ASH)) {
-                            setPos = setPos.above();
-                            setState = world.getBlockState(setPos);
-                        } else {
-                            break;
-                        }
-                    }
-
-                    if (world.isEmptyBlock(setPos) || world.getBlockState(setPos).is(CinderscapesBlocks.ASH)) {
-                        world.setBlock(setPos, CinderscapesBlocks.ASH_BLOCK.defaultBlockState(), 4);
-                    }
-                }
-
-                // Return because we are done generating and return true to indicate a successful generation
+            if (pos.getY() - 5 < level.getMinY()) return false;
+            if (validateSupport(level, pos)) {
+                if (pos.getY() + yRadius > level.getMaxY()) return false;
+                Position anchor = Position.of(pos);
+                Shape[] pile = { Shape.of(point -> false, Position.of(0, 0, 0), Position.of(0, 0, 0)) };
+                Shape ellipsoid = Shapes.ellipsoid(xRadius, zRadius, yRadius);
+                ellipsoid.stream().filter(position -> position.getY() == 0).forEach(column -> {
+                    pos.set(anchor.getX() + column.getX(), anchor.getY(), anchor.getZ() + column.getZ());
+                    addColumn(level, random, pile, pos, ellipsoid, column);
+                });
+                pile[0].applyLayer(new TranslateLayer(anchor)).fill(position -> {
+                    pos.set(position.getX(), position.getY(), position.getZ());
+                    if (validateReplacement(level, pos)) level.setBlock(pos, MATERIAL, 4);
+                });
                 return true;
             }
-
-            pos = pos.below();
+            pos.setY(pos.getY() - 1);
         }
+    }
+
+    private void addColumn(WorldGenLevel level, RandomSource random, Shape[] pile, BlockPos.MutableBlockPos pos, Shape ellipsoid, Position column) {
+        int height = 0;
+        int bottom = 4;
+        while (ellipsoid.equation().test(column.move(0, ++height, 0)));
+        pos.setY(pos.getY() + bottom);
+        while (bottom >= -4 && !validateSupport(level, pos)) {
+            pos.setY(pos.getY() - 1);
+            if (!validateReplacement(level, pos)) return;
+            --bottom;
+        }
+        if (bottom >= -4) {
+            if (height > 0 && random.nextBoolean()) --height;
+            pile[0] = pile[0].applyLayer(new AddLayer(Shapes.rectanglarPrism(1, height, 1)
+                    .applyLayer(new TranslateLayer(column.move(0, bottom, 0)))));
+        }
+    }
+
+    private boolean validateReplacement(WorldGenLevel level, BlockPos pos) {
+        return level.isEmptyBlock(pos) || REPLACEABLE.contains(level.getBlockState(pos));
+    }
+
+    private boolean validateSupport(WorldGenLevel level, BlockPos.MutableBlockPos pos) {
+        pos.setY(pos.getY() - 1);
+        BlockState blockState = level.getBlockState(pos);
+        pos.setY(pos.getY() + 1);
+        return SUPPORTS.contains(blockState);
     }
 }
