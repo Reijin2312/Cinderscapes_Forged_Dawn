@@ -1,0 +1,18 @@
+{
+  "type": "cinderscapes:ash_pile",
+  "material": "cinderscapes:ash_block",
+  "supports": [
+    "minecraft:netherrack",
+    "minecraft:soul_soil",
+    "minecraft:soul_sand",
+    "minecraft:gravel"
+  ],
+  "replaceable": [
+    {
+      "id": "cinderscapes:ash",
+      "properties": {
+        "layers": "1"
+      }
+    }
+  ]
+}

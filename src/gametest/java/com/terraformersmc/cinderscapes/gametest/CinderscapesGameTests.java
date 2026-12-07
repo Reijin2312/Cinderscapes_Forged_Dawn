@@ -239,7 +239,13 @@ public final class CinderscapesGameTests {
         helper.assertTrue(helper.getBlockState(pos).getValue(SweetBerryBushBlock.AGE) == 1, "Harvest did not reset age");
         BlockState damagingBush = bush.setValue(SweetBerryBushBlock.AGE, 2);
         helper.runAfterDelay(1, () -> {
-            helper.assertItemEntityPresent(CinderscapesItems.BRAMBLE_BERRIES, pos, 5.0);
+            BlockPos absolutePos = helper.absolutePos(pos);
+            boolean berriesDropped = !helper.getLevel().getEntitiesOfClass(
+                    net.minecraft.world.entity.item.ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(absolutePos).inflate(5.0),
+                    item -> item.getItem().is(CinderscapesItems.BRAMBLE_BERRIES)
+            ).isEmpty();
+            helper.assertTrue(berriesDropped, "Harvest did not drop bramble berries");
             helper.setBlock(pos, damagingBush);
             player.setPos(player.getX() + 0.25, player.getY(), player.getZ());
             player.xOld = player.getX() - 0.25;
