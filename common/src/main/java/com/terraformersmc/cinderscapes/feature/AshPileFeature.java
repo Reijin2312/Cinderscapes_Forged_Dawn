@@ -38,9 +38,9 @@ public class AshPileFeature extends Feature<NoneFeatureConfiguration> {
         BlockPos.MutableBlockPos pos = origin.mutable();
 
         while (true) {
-            if (pos.getY() - 5 < level.getMinY()) return false;
+            if (pos.getY() - 5 < level.getMinBuildHeight()) return false;
             if (validateSupport(level, pos)) {
-                if (pos.getY() + yRadius > level.getMaxY()) return false;
+                if (pos.getY() + yRadius > level.getMaxBuildHeight()) return false;
                 Position anchor = Position.of(pos);
                 Shape[] pile = { Shape.of(point -> false, Position.of(0, 0, 0), Position.of(0, 0, 0)) };
                 Shape ellipsoid = Shapes.ellipsoid(xRadius, zRadius, yRadius);
