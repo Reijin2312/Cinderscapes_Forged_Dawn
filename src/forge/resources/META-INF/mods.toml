@@ -13,6 +13,9 @@ credits="TerraformersMC for the original Fabric mod; Forge port based on the Ref
 authors="TerraformersMC, Raijin2312"
 description='''A biome mod expanding the life of The Nether.'''
 
+[modproperties.cinderscapes]
+"c2me:incompatibleConfig"=["vanillaWorldGenOptimizations.useEndBiomeCache"]
+
 [[dependencies.cinderscapes]]
 modId="forge"
 mandatory=true
