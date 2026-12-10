@@ -36,7 +36,6 @@ public class Cinderscapes {
         var bus = FMLJavaModLoadingContext.get().getModEventBus();
         bus.addListener(this::register);
         bus.addListener(this::commonSetup);
-        bus.addListener(CinderscapesItemGroups::onCreativeTabPopulate);
         DistExecutor.safeRunWhenOn(Dist.CLIENT, () -> CinderscapesClient::new);
     }
 

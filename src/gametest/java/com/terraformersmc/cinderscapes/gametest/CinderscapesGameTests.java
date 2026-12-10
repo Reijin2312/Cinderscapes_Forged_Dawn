@@ -354,6 +354,18 @@ public final class CinderscapesGameTests {
         test.complete();
     }
 
+    @GameTest(templateName = TEMPLATE)
+    public static void creativeItemsStayInCinderscapesTabOnly(TestContext test) {
+        boolean hasVanillaTabHook = java.util.Arrays.stream(
+                        com.terraformersmc.cinderscapes.item.CinderscapesItemGroups.class.getDeclaredMethods())
+                .anyMatch(method -> java.util.Arrays.stream(method.getParameterTypes())
+                        .anyMatch(type -> type.getSimpleName().equals("BuildCreativeModeTabContentsEvent")));
+        test.assertTrue(!hasVanillaTabHook, "Cinderscapes still exposes a Vanilla creative-tab population hook");
+        test.assertTrue(net.minecraft.registry.Registries.ITEM_GROUP.containsId(
+                new net.minecraft.util.Identifier("cinderscapes", "items")), "Cinderscapes creative tab missing");
+        test.complete();
+    }
+
     private static void assertRegisteredFields(TestContext test, Class<?> owner, Class<?> type, Registry<?> registry)
             throws IllegalAccessException {
         for (Field field : owner.getFields()) {

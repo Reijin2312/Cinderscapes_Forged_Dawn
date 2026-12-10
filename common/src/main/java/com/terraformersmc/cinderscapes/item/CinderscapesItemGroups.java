@@ -12,7 +12,6 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
-import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
@@ -238,24 +237,6 @@ public class CinderscapesItemGroups {
 							.sorted(Comparator.comparing((item) -> item.getName().getString())).forEach(entries::add);
 				}).build()
 		);
-	}
-
-	public static void onCreativeTabPopulate(BuildCreativeModeTabContentsEvent event) {
-		HashMap<ItemConvertible, ItemGroupEntries> entryMap = ITEM_GROUP_ENTRY_MAPS.get(event.getTabKey());
-		if (entryMap == null) return;
-		for (var mapEntry : entryMap.entrySet()) {
-			ItemConvertible relative = mapEntry.getKey();
-			var stacks = mapEntry.getValue().getCollection();
-			if (relative == null) {
-				stacks.forEach(stack -> event.getEntries().put(stack, ItemGroup.StackVisibility.PARENT_AND_SEARCH_TABS));
-			} else {
-				var reversed = new java.util.ArrayList<>(stacks);
-				java.util.Collections.reverse(reversed);
-				for (ItemStack stack : reversed) {
-					event.getEntries().putAfter(relative.asItem().getDefaultStack(), stack, ItemGroup.StackVisibility.PARENT_AND_SEARCH_TABS);
-				}
-			}
-		}
 	}
 
 	public static void addGroupEntry(ItemConvertible item, RegistryKey<ItemGroup> group) {
