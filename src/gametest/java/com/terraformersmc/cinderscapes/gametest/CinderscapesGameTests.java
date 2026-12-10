@@ -238,6 +238,18 @@ public final class CinderscapesGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = TEMPLATE)
+    public static void creativeItemsStayInCinderscapesTabOnly(GameTestHelper helper) {
+        boolean hasVanillaTabHook = java.util.Arrays.stream(
+                        com.terraformersmc.cinderscapes.item.CinderscapesItemGroups.class.getDeclaredMethods())
+                .anyMatch(method -> java.util.Arrays.stream(method.getParameterTypes())
+                        .anyMatch(type -> type.getSimpleName().equals("BuildCreativeModeTabContentsEvent")));
+        helper.assertTrue(!hasVanillaTabHook, "Cinderscapes still exposes a Vanilla creative-tab population hook");
+        helper.assertTrue(BuiltInRegistries.CREATIVE_MODE_TAB.containsKey(
+                ResourceLocation.fromNamespaceAndPath("cinderscapes", "items")), "Cinderscapes creative tab missing");
+        helper.succeed();
+    }
+
     private static BlockHitResult hit(BlockPos p){return new BlockHitResult(Vec3.atCenterOf(p),Direction.UP,p,false);}
     private static void assertCompost(GameTestHelper h,Item item,float chance){var data=item.builtInRegistryHolder().getData(NeoForgeDataMaps.COMPOSTABLES);h.assertTrue(data!=null&&data.chance()==chance,item+" compost chance wrong: "+data);}
     @SuppressWarnings({"rawtypes","unchecked"}) private static void assertRegisteredFields(GameTestHelper h,Class<?> owner,Class<?> type,Registry<?> registry)throws Exception{for(Field f:owner.getFields()){if(!Modifier.isStatic(f.getModifiers())||!type.isAssignableFrom(f.getType()))continue;Object v=f.get(null);h.assertTrue(v!=null,owner.getSimpleName()+"."+f.getName()+" is null");h.assertTrue(((Registry)registry).getKey(v).getNamespace().equals("cinderscapes"),f.getName()+" not registered");}}

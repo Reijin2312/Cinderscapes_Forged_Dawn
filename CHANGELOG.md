@@ -1,1 +1,1 @@
-Ported Cinderscapes to NeoForge for Minecraft 1.21.1.
+- Removed Cinderscapes items from vanilla Creative tabs

@@ -17,7 +17,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import org.jetbrains.annotations.Nullable;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 
 import java.util.Collection;
 import java.util.Comparator;
@@ -242,22 +241,6 @@ public class CinderscapesItemGroups {
 							.sorted(Comparator.comparing((item) -> item.getDescription().getString())).forEach(entries::accept);
 				}).build()
 		);
-	}
-
-	public static void onBuildContents(BuildCreativeModeTabContentsEvent event) {
-		HashMap<ItemLike, ItemGroupEntries> entryMap = ITEM_GROUP_ENTRY_MAPS.get(event.getTabKey());
-		if (entryMap == null) return;
-		for (var entry : entryMap.entrySet()) {
-			ItemStack anchor = entry.getKey() == null ? null : new ItemStack(entry.getKey());
-			for (ItemStack stack : entry.getValue().getCollection()) {
-				if (anchor == null || !event.getParentEntries().contains(anchor)) {
-					event.accept(stack);
-				} else {
-					event.insertAfter(anchor, stack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
-					anchor = stack;
-				}
-			}
-		}
 	}
 
 	public static void addGroupEntry(ItemLike item, ResourceKey<CreativeModeTab> group) {

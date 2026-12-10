@@ -29,7 +29,6 @@ public class Cinderscapes {
 		CinderscapesConfig.init();
 		modBus.addListener(this::onRegister);
 		modBus.addListener(this::onCommonSetup);
-		modBus.addListener(CinderscapesItemGroups::onBuildContents);
 		modBus.addListener(CinderscapesSpawnRestrictions::onRegisterSpawnPlacements);
 		NeoForge.EVENT_BUS.addListener(CinderscapesNativeEvents::onBlockToolModification);
 		NeoForge.EVENT_BUS.addListener(CinderscapesNativeEvents::onAlterGround);
