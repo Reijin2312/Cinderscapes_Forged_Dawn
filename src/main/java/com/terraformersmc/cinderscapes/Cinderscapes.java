@@ -30,7 +30,6 @@ public final class Cinderscapes {
         CinderscapesConfig.init();
         modBus.addListener(this::onRegister);
         modBus.addListener(this::onCommonSetup);
-        modBus.addListener(CinderscapesCreativeModeTabs::onBuildContents);
         modBus.addListener(CinderscapesSpawnRestrictions::onRegisterSpawnPlacements);
         modBus.addListener(CinderscapesBlockEntityTypes::onAddBlocks);
         NeoForge.EVENT_BUS.addListener(CinderscapesTrades::onLootTableLoad);
