@@ -14,7 +14,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
@@ -246,22 +245,6 @@ public class CinderscapesCreativeModeTabs {
 							.forEach(output::accept)
 				).build()
 		);
-	}
-
-	public static void onBuildContents(BuildCreativeModeTabContentsEvent event) {
-		HashMap<ItemLike, CreativeModeTabEntries> entryMap = CREATIVE_MODE_TAB_MAPS.get(event.getTabKey());
-		if (entryMap == null) return;
-		for (var entry : entryMap.entrySet()) {
-			ItemStack anchor = entry.getKey() == null ? null : new ItemStack(entry.getKey());
-			for (ItemStack stack : entry.getValue().getStackCollection()) {
-				if (anchor == null || !event.getParentEntries().contains(anchor)) {
-					event.accept(stack);
-				} else {
-					event.insertAfter(anchor, stack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
-					anchor = stack;
-				}
-			}
-		}
 	}
 
 	public static void addTabEntry(ItemLike item, ResourceKey<CreativeModeTab> group) {
