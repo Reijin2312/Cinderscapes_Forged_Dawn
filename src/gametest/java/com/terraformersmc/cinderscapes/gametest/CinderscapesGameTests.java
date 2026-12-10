@@ -291,6 +291,11 @@ public final class CinderscapesGameTests {
         for (Block block : new Block[]{CinderscapesBlocks.SCORCHED_SHELF,CinderscapesBlocks.UMBRAL_SHELF})
             helper.assertTrue(net.minecraft.world.level.block.entity.BlockEntityTypes.SHELF.isValid(block.defaultBlockState()),"Shelf block entity rejects "+block);
         helper.assertTrue(BuiltInRegistries.CREATIVE_MODE_TAB.containsKey(id("items")),"Cinderscapes creative tab missing");
+        boolean hasVanillaTabHook = java.util.Arrays.stream(
+                        com.terraformersmc.cinderscapes.item.CinderscapesCreativeModeTabs.class.getDeclaredMethods())
+                .anyMatch(method -> java.util.Arrays.stream(method.getParameterTypes())
+                        .anyMatch(type -> type.getSimpleName().equals("BuildCreativeModeTabContentsEvent")));
+        helper.assertTrue(!hasVanillaTabHook,"Cinderscapes still exposes a Vanilla creative-tab population hook");
         helper.assertTrue(CinderscapesConfig.INSTANCE.polypiteLuminance >= 0 && CinderscapesConfig.INSTANCE.polypiteLuminance <= 15,"Polypite luminance outside config bounds");
         helper.assertTrue(CinderscapesBlocks.POLYPITE_QUARTZ.defaultBlockState().getLightEmission()==CinderscapesConfig.INSTANCE.polypiteLuminance,"Polypite ignores configured luminance");
         helper.assertTrue(((BrambleBerryBushBlock)CinderscapesBlocks.BRAMBLE_BERRY_BUSH).getCloneItemStack(helper.getLevel(),helper.absolutePos(new BlockPos(1,2,1)),CinderscapesBlocks.BRAMBLE_BERRY_BUSH.defaultBlockState(),false).is(CinderscapesItems.BRAMBLE_BERRIES),"Bramble clone item wrong");

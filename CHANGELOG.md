@@ -1,1 +1,1 @@
-- Ported to Minecraft 26.2.
+- Removed Cinderscapes items from vanilla Creative tabs
